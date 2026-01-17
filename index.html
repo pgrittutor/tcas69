@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>คำนวณโอกาสสอบติด บัญชี TCAS69 by PGRIT TUTOR</title>
+    <title>คำนวณโอกาสสอบติด บัญชี-บริหาร TCAS69 by PGRIT TUTOR</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts -->
@@ -77,20 +77,40 @@
         <div class="max-w-2xl mx-auto relative z-10 text-center">
             
             <h1 class="text-3xl font-bold mb-2">TCAS69 Calculator</h1>
-            <p class="text-blue-100 text-lg">คำนวณโอกาสสอบติด สาขาการบัญชี</p>
-            <p class="text-sm text-blue-200 mt-1">คณะพาณิชยศาสตร์และการบัญชี</p>
+            <p class="text-blue-100 text-lg">คำนวณโอกาสสอบติด บัญชี - บริหาร</p>
+            <p class="text-sm text-blue-200 mt-1">คณะพาณิชยศาสตร์และการบัญชี จุฬาลงกรณมหาวิทยาลัย</p>
         </div>
     </div>
 
     <div class="max-w-2xl mx-auto px-4 space-y-6 flex-grow">
 
-        <!-- 1. เลือกรูปแบบ -->
+        <!-- 1. เลือกสาขาและรูปแบบ -->
         <div class="bg-white rounded-2xl shadow-md p-6 score-card border-l-4 border-blue-500">
             <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
                 <span class="bg-blue-100 text-blue-600 w-8 h-8 rounded-full flex items-center justify-center mr-3 text-sm">1</span>
-                เลือกรูปแบบการสมัคร
+                เลือกสาขาและรูปแบบการสมัคร
             </h2>
             
+            <!-- Major Selection -->
+            <div class="mb-5 pb-5 border-b border-gray-100">
+                <label class="block text-gray-600 font-medium mb-3 text-sm">เลือกสาขาวิชา:</label>
+                <div class="grid grid-cols-2 gap-3">
+                    <label class="cursor-pointer">
+                        <input type="radio" name="major" value="acc" class="peer sr-only" checked onchange="updateFormUI()">
+                        <div class="p-3 text-center rounded-xl border-2 border-gray-200 peer-checked:border-blue-500 peer-checked:bg-blue-50 peer-checked:text-blue-700 font-semibold transition-all hover:bg-gray-50">
+                            <i class="fa-solid fa-calculator mr-1"></i> การบัญชี
+                        </div>
+                    </label>
+                    <label class="cursor-pointer">
+                        <input type="radio" name="major" value="biz" class="peer sr-only" onchange="updateFormUI()">
+                        <div class="p-3 text-center rounded-xl border-2 border-gray-200 peer-checked:border-blue-500 peer-checked:bg-blue-50 peer-checked:text-blue-700 font-semibold transition-all hover:bg-gray-50">
+                            <i class="fa-solid fa-briefcase mr-1"></i> บริหารธุรกิจ
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Type Selection -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <label class="cursor-pointer relative">
                     <input type="radio" name="admissionType" value="type1" class="peer sr-only" checked onchange="updateFormUI()">
@@ -101,7 +121,7 @@
                         </div>
                         <p class="text-sm text-gray-600 mb-2">TGAT 40% + คณิต 2 (60%)</p>
                         <div class="flex items-center text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded w-fit">
-                            <i class="fa-solid fa-users mr-1"></i> รับ 194 คน
+                            <i class="fa-solid fa-users mr-1"></i> รับ <span id="quota-type1">194</span> คน
                         </div>
                     </div>
                 </label>
@@ -115,7 +135,7 @@
                         </div>
                         <p class="text-sm text-gray-600 mb-2">TGAT 40% + คณิต 1 (60%)</p>
                         <div class="flex items-center text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded w-fit">
-                            <i class="fa-solid fa-users mr-1"></i> รับ 60 คน
+                            <i class="fa-solid fa-users mr-1"></i> รับ <span id="quota-type2">60</span> คน
                         </div>
                     </div>
                 </label>
@@ -274,9 +294,17 @@
     </div>
 
     <script>
-        // Constants
-        const BASE_MIN_TYPE1 = 81.0220; // TCAS68 Type 1 Min
-        const BASE_MIN_TYPE2 = 79.2552; // TCAS68 Type 2 Min
+        // Constants - DATA Structure for multiple majors
+        const DATA = {
+            acc: {
+                type1: { min: 81.0220, quota: 194 },
+                type2: { min: 79.2552, quota: 60 }
+            },
+            biz: {
+                type1: { min: 77.4444, quota: 172 },
+                type2: { min: 67.9332, quota: 60 }
+            }
+        };
 
         // Real Statistics Data (Cumulative count > X)
         const STATS_MATH1 = [
@@ -338,17 +366,29 @@
         }
 
         function updateFormUI() {
+            const major = document.querySelector('input[name="major"]:checked').value;
             const type = document.querySelector('input[name="admissionType"]:checked').value;
+            
             const mathLabel = document.getElementById('mathLabel');
             const baseMinDisplay = document.getElementById('baseMinScore');
+            const quotaType1 = document.getElementById('quota-type1');
+            const quotaType2 = document.getElementById('quota-type2');
             
+            // Update Quota Displays based on Major
+            quotaType1.innerText = DATA[major].type1.quota;
+            quotaType2.innerText = DATA[major].type2.quota;
+
+            // Get Current Data based on Major and Type
+            const currentData = DATA[major][type];
+
             if (type === 'type1') {
                 mathLabel.innerHTML = 'คะแนน A-Level คณิต 2 <span class="text-gray-400 font-normal">(60%)</span>';
-                baseMinDisplay.innerText = BASE_MIN_TYPE1.toFixed(4);
             } else {
                 mathLabel.innerHTML = 'คะแนน A-Level คณิต 1 <span class="text-gray-400 font-normal">(60%)</span>';
-                baseMinDisplay.innerText = BASE_MIN_TYPE2.toFixed(4);
             }
+            
+            baseMinDisplay.innerText = currentData.min.toFixed(4);
+
             analyzeMathScore();
             calculateScore();
         }
@@ -448,6 +488,8 @@
             const tgat = parseFloat(document.getElementById('tgatScore').value);
             const math = parseFloat(document.getElementById('mathScore').value);
             const inflationPercent = parseFloat(document.getElementById('inflationSlider').value);
+            
+            const major = document.querySelector('input[name="major"]:checked').value;
             const type = document.querySelector('input[name="admissionType"]:checked').value;
 
             // Check if inputs are valid numbers
@@ -462,7 +504,8 @@
             const userTotal = (tgat * 0.40) + (math * 0.60);
 
             // 2. Calculate Predicted Min Score
-            const baseMin = (type === 'type1') ? BASE_MIN_TYPE1 : BASE_MIN_TYPE2;
+            // Get Base Min from DATA
+            const baseMin = DATA[major][type].min;
             const predictedMin = baseMin * (1 + (inflationPercent / 100));
 
             // 3. Update UI
