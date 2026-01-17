@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>คำนวณโอกาสสอบติด บัญชี TCAS69 by PGRIT TUTOR</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+        }
+        .score-card {
+            transition: all 0.3s ease;
+        }
+        .score-card:hover {
+            transform: translateY(-2px);
+        }
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #3b82f6;
+            cursor: pointer;
+            margin-top: -8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            cursor: pointer;
+            background: #cbd5e1;
+            border-radius: 2px;
+        }
+        .animate-pop {
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.9); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        .difficulty-bar {
+            height: 8px;
+            border-radius: 4px;
+            background: #e5e7eb;
+            overflow: hidden;
+            position: relative;
+        }
+        .difficulty-fill {
+            height: 100%;
+            transition: width 0.5s ease, background-color 0.5s ease;
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-10 flex flex-col">
+
+    <!-- Header -->
+    <div class="gradient-bg text-white py-8 px-4 shadow-lg rounded-b-3xl mb-6 relative overflow-hidden">
+        <div class="absolute top-0 right-0 opacity-10 transform translate-x-10 -translate-y-10">
+            <i class="fa-solid fa-calculator text-9xl"></i>
+        </div>
+        <div class="max-w-2xl mx-auto relative z-10 text-center">
+            
+            <h1 class="text-3xl font-bold mb-2">TCAS69 Calculator</h1>
+            <p class="text-blue-100 text-lg">คำนวณโอกาสสอบติด สาขาการบัญชี</p>
+            <p class="text-sm text-blue-200 mt-1">คณะพาณิชยศาสตร์และการบัญชี</p>
+        </div>
+    </div>
+
+    <div class="max-w-2xl mx-auto px-4 space-y-6 flex-grow">
+
+        <!-- 1. เลือกรูปแบบ -->
+        <div class="bg-white rounded-2xl shadow-md p-6 score-card border-l-4 border-blue-500">
+            <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                <span class="bg-blue-100 text-blue-600 w-8 h-8 rounded-full flex items-center justify-center mr-3 text-sm">1</span>
+                เลือกรูปแบบการสมัคร
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <label class="cursor-pointer relative">
+                    <input type="radio" name="admissionType" value="type1" class="peer sr-only" checked onchange="updateFormUI()">
+                    <div class="p-4 rounded-xl border-2 border-gray-200 peer-checked:border-blue-500 peer-checked:bg-blue-50 transition-all hover:bg-gray-50 h-full">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="font-bold text-gray-800">รูปแบบที่ 1</span>
+                            <i class="fa-solid fa-circle-check text-blue-500 opacity-0 peer-checked:opacity-100 transition-opacity"></i>
+                        </div>
+                        <p class="text-sm text-gray-600 mb-2">TGAT 40% + คณิต 2 (60%)</p>
+                        <div class="flex items-center text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded w-fit">
+                            <i class="fa-solid fa-users mr-1"></i> รับ 194 คน
+                        </div>
+                    </div>
+                </label>
+
+                <label class="cursor-pointer relative">
+                    <input type="radio" name="admissionType" value="type2" class="peer sr-only" onchange="updateFormUI()">
+                    <div class="p-4 rounded-xl border-2 border-gray-200 peer-checked:border-blue-500 peer-checked:bg-blue-50 transition-all hover:bg-gray-50 h-full">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="font-bold text-gray-800">รูปแบบที่ 2</span>
+                            <i class="fa-solid fa-circle-check text-blue-500 opacity-0 peer-checked:opacity-100 transition-opacity"></i>
+                        </div>
+                        <p class="text-sm text-gray-600 mb-2">TGAT 40% + คณิต 1 (60%)</p>
+                        <div class="flex items-center text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded w-fit">
+                            <i class="fa-solid fa-users mr-1"></i> รับ 60 คน
+                        </div>
+                    </div>
+                </label>
+            </div>
+        </div>
+
+        <!-- 2. กรอกคะแนน -->
+        <div class="bg-white rounded-2xl shadow-md p-6 score-card border-l-4 border-indigo-500">
+            <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                <span class="bg-indigo-100 text-indigo-600 w-8 h-8 rounded-full flex items-center justify-center mr-3 text-sm">2</span>
+                กรอกคะแนนของคุณ
+            </h2>
+
+            <div class="space-y-6">
+                <!-- TGAT Input -->
+                <div>
+                    <label class="block text-gray-700 font-medium mb-2 flex justify-between">
+                        <span>คะแนน TGAT <span class="text-gray-400 font-normal">(40%)</span></span>
+                        <span class="text-xs text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded">คะแนนเต็ม 100</span>
+                    </label>
+                    <div class="relative">
+                        <input type="number" id="tgatScore" placeholder="เช่น 75.5" min="0" max="100" 
+                            class="w-full pl-4 pr-4 py-3 rounded-lg border border-gray-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 transition-all text-lg font-medium"
+                            oninput="validateInput(this); calculateScore();">
+                    </div>
+                </div>
+
+                <!-- A-Level Input (Dynamic Label with Analysis) -->
+                <div>
+                    <label class="block text-gray-700 font-medium mb-2 flex justify-between">
+                        <span id="mathLabel">คะแนน A-Level คณิต 2 <span class="text-gray-400 font-normal">(60%)</span></span>
+                        <span class="text-xs text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded">คะแนนเต็ม 100</span>
+                    </label>
+                    <div class="relative mb-2">
+                        <input type="number" id="mathScore" placeholder="คาดการณ์คะแนนที่จะได้" min="0" max="100" 
+                            class="w-full pl-4 pr-4 py-3 rounded-lg border border-gray-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 transition-all text-lg font-medium"
+                            oninput="validateInput(this); calculateScore(); analyzeMathScore();">
+                    </div>
+                    
+                    <!-- Math Score Context Analysis -->
+                    <div id="mathContext" class="hidden bg-gray-50 rounded-xl p-4 border border-gray-200 text-sm animate-pop shadow-inner">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-gray-500 font-medium"><i class="fa-solid fa-chart-simple mr-1"></i> สถิติความยาก</span>
+                            <span id="mathRankBadge" class="px-2 py-1 rounded text-xs font-bold">-</span>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="flex justify-between text-xs text-gray-500 mb-1">
+                                <span>ความยากในการได้คะแนนนี้</span>
+                                <span id="percentileText">Top ?%</span>
+                            </div>
+                            <div class="difficulty-bar">
+                                <div id="difficultyFill" class="difficulty-fill" style="width: 0%"></div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-3 rounded-lg border border-gray-100 flex items-start gap-3">
+                            <div class="mt-1 text-indigo-500"><i class="fa-solid fa-user-group"></i></div>
+                            <div>
+                                <p class="text-xs text-gray-400 uppercase tracking-wide">เทียบอัตราส่วนผู้สอบ 100,000 คน</p>
+                                <p class="text-gray-700 font-medium">
+                                    จะมีคนทำคะแนนระดับนี้ได้ประมาณ 
+                                    <span id="peopleCount" class="text-indigo-600 font-bold text-lg">0</span> คน
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. ปรับเกณฑ์ -->
+        <div class="bg-white rounded-2xl shadow-md p-6 score-card border-l-4 border-amber-500">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-bold text-gray-800 flex items-center">
+                    <span class="bg-amber-100 text-amber-600 w-8 h-8 rounded-full flex items-center justify-center mr-3 text-sm">3</span>
+                    จำลองสถานการณ์ (เฟ้อ/ฝืด)
+                </h2>
+                <div class="text-xs bg-gray-100 text-gray-500 px-2 py-1 rounded">อิงฐาน TCAS68</div>
+            </div>
+
+            <div class="bg-gray-50 p-4 rounded-xl mb-4">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-gray-600 font-medium">ปรับอัตราคะแนน:</span>
+                    <span id="inflationValueDisplay" class="text-amber-600 font-bold text-lg">0%</span>
+                </div>
+                <input type="range" id="inflationSlider" min="-20" max="20" value="0" step="0.5" 
+                    class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer mb-4"
+                    oninput="updateInflationDisplay(); calculateScore();">
+                
+                <!-- 5 Option Buttons -->
+                <div class="grid grid-cols-5 gap-2">
+                    <button onclick="setInflation(-10)" class="py-1 px-1 text-xs sm:text-sm border border-green-400 bg-green-50 text-green-700 rounded hover:bg-green-100 transition">-10%</button>
+                    <button onclick="setInflation(-5)" class="py-1 px-1 text-xs sm:text-sm border border-green-300 bg-green-50 text-green-700 rounded hover:bg-green-100 transition">-5%</button>
+                    <button onclick="setInflation(0)" class="py-1 px-1 text-xs sm:text-sm border border-gray-300 bg-white text-gray-700 rounded hover:bg-gray-50 transition">0%</button>
+                    <button onclick="setInflation(5)" class="py-1 px-1 text-xs sm:text-sm border border-red-300 bg-red-50 text-red-700 rounded hover:bg-red-100 transition">+5%</button>
+                    <button onclick="setInflation(10)" class="py-1 px-1 text-xs sm:text-sm border border-red-400 bg-red-50 text-red-700 rounded hover:bg-red-100 transition">+10%</button>
+                </div>
+            </div>
+            
+            <div class="text-sm text-gray-500 flex justify-between items-center border-t pt-3">
+                <span>คะแนนต่ำสุดฐาน (TCAS68):</span>
+                <span id="baseMinScore" class="font-medium text-gray-700">81.0220</span>
+            </div>
+            <div class="text-sm text-gray-800 flex justify-between items-center mt-1">
+                <span>คะแนนต่ำสุดที่คาดการณ์ (ปรับแล้ว):</span>
+                <span id="predictedMinScore" class="font-bold text-amber-600 text-lg">81.0220</span>
+            </div>
+        </div>
+
+        <!-- ผลลัพธ์ -->
+        <div id="resultSection" class="hidden animate-pop">
+            <div class="bg-gradient-to-br from-gray-800 to-gray-900 rounded-2xl shadow-xl p-6 text-white relative overflow-hidden">
+                <div class="absolute top-0 right-0 p-4 opacity-10">
+                    <i class="fa-solid fa-chart-line text-8xl"></i>
+                </div>
+                
+                <div class="relative z-10 text-center">
+                    <h3 class="text-gray-300 mb-1">คะแนนรวมของคุณ</h3>
+                    <div class="text-5xl font-bold mb-4 text-white tracking-tight" id="userTotalScore">0.0000</div>
+                    
+                    <div id="resultBadge" class="inline-flex items-center px-4 py-2 rounded-full font-bold text-sm mb-6 bg-gray-700 text-gray-300">
+                        กรุณากรอกคะแนนให้ครบ
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4 border-t border-gray-700 pt-4">
+                        <div class="text-center border-r border-gray-700">
+                            <div class="text-xs text-gray-400 mb-1">ผลต่างคะแนน</div>
+                            <div id="scoreDiff" class="font-bold text-lg">0.0000</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-xs text-gray-400 mb-1">สถานะ</div>
+                            <div id="statusText" class="font-bold text-lg">-</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <p class="text-center text-xs text-gray-500 mt-4 px-4">
+                *การคำนวณนี้เป็นเพียงการคาดการณ์เบื้องต้น โดยอ้างอิงจากฐานคะแนน TCAS68 และสมมติฐานการเฟ้อ/ฝืดของผู้ใช้ ผลลัพธ์จริงอาจแตกต่างไปตามจำนวนผู้สมัครและคะแนนสอบในปีนั้นๆ
+            </p>
+        </div>
+
+        <!-- Footer / Credits -->
+        <div class="mt-10 mb-6 text-center border-t border-gray-200 pt-6">
+            <p class="text-gray-500 text-sm mb-3">สนับสนุนให้น้องๆ สอบติดโดย</p>
+            <a href="https://pgrittutor.com" target="_blank" class="group inline-flex flex-col items-center">
+                <div class="bg-white p-3 rounded-xl shadow-sm border border-gray-100 group-hover:shadow-md transition-all duration-300 transform group-hover:-translate-y-1">
+                    <img src="https://pgrittutor.com/wp-content/uploads/2024/05/logo_4k-removebg-preview.webp" alt="PGRIT TUTOR" class="h-16">
+                </div>
+                <span class="mt-2 text-indigo-600 font-semibold group-hover:text-indigo-800 transition-colors text-sm">
+                    www.pgrittutor.com <i class="fa-solid fa-arrow-up-right-from-square ml-1 text-xs"></i>
+                </span>
+            </a>
+        </div>
+
+    </div>
+
+    <script>
+        // Constants
+        const BASE_MIN_TYPE1 = 81.0220; // TCAS68 Type 1 Min
+        const BASE_MIN_TYPE2 = 79.2552; // TCAS68 Type 2 Min
+
+        // Real Statistics Data (Cumulative count > X)
+        const STATS_MATH1 = [
+            { score: 90, count: 58 },
+            { score: 80, count: 258 },
+            { score: 70, count: 889 },
+            { score: 60, count: 1736 },
+            { score: 50, count: 3322 },
+            { score: 40, count: 6100 },
+            { score: 30, count: 13742 },
+            { score: 20, count: 43418 },
+            { score: 10, count: 87557 },
+            { score: 0, count: 100000 }
+        ];
+
+        const STATS_MATH2 = [
+            { score: 90, count: 204 },
+            { score: 80, count: 1079 },
+            { score: 70, count: 5073 },
+            { score: 60, count: 11046 },
+            { score: 50, count: 19757 },
+            { score: 40, count: 30568 },
+            { score: 30, count: 46741 },
+            { score: 20, count: 80342 },
+            { score: 10, count: 98893 },
+            { score: 0, count: 100000 }
+        ];
+
+        // Initial Setup
+        document.addEventListener('DOMContentLoaded', () => {
+            updateFormUI();
+        });
+
+        function validateInput(input) {
+            let value = parseFloat(input.value);
+            if (value > 100) input.value = 100;
+            if (value < 0) input.value = 0;
+        }
+
+        function setInflation(val) {
+            document.getElementById('inflationSlider').value = val;
+            updateInflationDisplay();
+            calculateScore();
+        }
+
+        function updateInflationDisplay() {
+            const val = document.getElementById('inflationSlider').value;
+            const display = document.getElementById('inflationValueDisplay');
+            if (val > 0) {
+                display.innerHTML = `+${val}% (เฟ้อ)`;
+                display.className = "font-bold text-lg text-red-500";
+            } else if (val < 0) {
+                display.innerHTML = `${val}% (ฝืด)`;
+                display.className = "font-bold text-lg text-green-500";
+            } else {
+                display.innerHTML = `0% (ปกติ)`;
+                display.className = "font-bold text-lg text-gray-600";
+            }
+        }
+
+        function updateFormUI() {
+            const type = document.querySelector('input[name="admissionType"]:checked').value;
+            const mathLabel = document.getElementById('mathLabel');
+            const baseMinDisplay = document.getElementById('baseMinScore');
+            
+            if (type === 'type1') {
+                mathLabel.innerHTML = 'คะแนน A-Level คณิต 2 <span class="text-gray-400 font-normal">(60%)</span>';
+                baseMinDisplay.innerText = BASE_MIN_TYPE1.toFixed(4);
+            } else {
+                mathLabel.innerHTML = 'คะแนน A-Level คณิต 1 <span class="text-gray-400 font-normal">(60%)</span>';
+                baseMinDisplay.innerText = BASE_MIN_TYPE2.toFixed(4);
+            }
+            analyzeMathScore();
+            calculateScore();
+        }
+
+        function getRank(score, stats) {
+            // คำนวณจำนวนคนได้เต็ม 100 คะแนน โดยคิดเป็น 1% ของจำนวนคนในช่วง 90-100
+            const countAt100 = Math.round(stats[0].count * 0.01);
+
+            if (score >= 100) return countAt100; 
+            if (score < 0) return 100000;
+
+            // Find the bracket [lowerBound, upperBound]
+            // stats is ordered 90, 80, 70...
+            for (let i = 0; i < stats.length; i++) {
+                if (score >= stats[i].score) {
+                    let upperTier, lowerTier;
+
+                    if (i === 0) {
+                        // ช่วง 90-100 : คำนวณเทียบกับ countAt100 (1% ของยอด)
+                        upperTier = { score: 100, count: countAt100 };
+                        lowerTier = stats[i];
+                    } else {
+                        // ช่วงปกติ : คำนวณเทียบกับ Tier ก่อนหน้า
+                        upperTier = stats[i-1];
+                        lowerTier = stats[i];
+                    }
+                    
+                    // Linear Interpolation Logic
+                    const rangeScore = upperTier.score - lowerTier.score;
+                    const rangeCount = lowerTier.count - upperTier.count;
+                    const scoreFraction = (score - lowerTier.score) / rangeScore;
+                    
+                    // จำนวนคนที่ "ผ่าน" หรือ "ชนะ" มาแล้วในช่วงนี้
+                    const passedCount = rangeCount * scoreFraction;
+                    
+                    // Rank = คนที่คะแนนต่ำสุดใน Tier นี้ ลบด้วยคนที่ถูกแซงไปแล้วในช่วงนี้
+                    const estimatedRank = lowerTier.count - passedCount;
+                    
+                    return Math.round(estimatedRank);
+                }
+            }
+            return 100000;
+        }
+
+        function analyzeMathScore() {
+            const score = parseFloat(document.getElementById('mathScore').value);
+            const type = document.querySelector('input[name="admissionType"]:checked').value;
+            const contextDiv = document.getElementById('mathContext');
+            
+            if (isNaN(score)) {
+                contextDiv.classList.add('hidden');
+                return;
+            }
+
+            contextDiv.classList.remove('hidden');
+            
+            const diffFill = document.getElementById('difficultyFill');
+            const peopleCountEl = document.getElementById('peopleCount');
+            const rankBadge = document.getElementById('mathRankBadge');
+            const percentileText = document.getElementById('percentileText');
+            
+            // Select Data Source
+            const stats = (type === 'type2') ? STATS_MATH1 : STATS_MATH2;
+            
+            // Calculate Rank
+            const rank = getRank(score, stats);
+            
+            // Calculate Percentile (Difficulty)
+            // Rank 1 = Top -> 100% Difficulty/Rarity
+            // Rank 100,000 = Bottom -> 0% Difficulty/Rarity
+            const percent = ((100000 - rank) / 100000) * 100;
+            
+            // Badge Logic
+            let rankText, rankClass, barColor;
+            if (percent >= 99) { rankText = "GOD"; rankClass = "bg-purple-100 text-purple-700"; barColor = "bg-purple-600"; }
+            else if (percent >= 90) { rankText = "Excellent"; rankClass = "bg-indigo-100 text-indigo-700"; barColor = "bg-indigo-600"; }
+            else if (percent >= 75) { rankText = "Very Good"; rankClass = "bg-blue-100 text-blue-700"; barColor = "bg-blue-600"; }
+            else if (percent >= 50) { rankText = "Good"; rankClass = "bg-green-100 text-green-700"; barColor = "bg-green-500"; }
+            else if (percent >= 25) { rankText = "Average"; rankClass = "bg-yellow-100 text-yellow-700"; barColor = "bg-yellow-500"; }
+            else { rankText = "Common"; rankClass = "bg-gray-100 text-gray-600"; barColor = "bg-gray-400"; }
+
+            rankBadge.innerText = rankText;
+            rankBadge.className = `px-2 py-1 rounded text-xs font-bold uppercase tracking-wider ${rankClass}`;
+            
+            // Display Difficulty Text
+            percentileText.innerText = `${percent >= 95 ? 'ยากมาก (Rare)' : (percent >= 60 ? 'ปานกลาง (Medium)' : 'ทั่วไป (Common)')}`;
+            
+            diffFill.style.width = `${percent}%`;
+            diffFill.className = `difficulty-fill ${barColor}`;
+            
+            // Display Count with Commas
+            peopleCountEl.innerText = rank.toLocaleString();
+        }
+
+        function calculateScore() {
+            // Get Inputs
+            const tgat = parseFloat(document.getElementById('tgatScore').value);
+            const math = parseFloat(document.getElementById('mathScore').value);
+            const inflationPercent = parseFloat(document.getElementById('inflationSlider').value);
+            const type = document.querySelector('input[name="admissionType"]:checked').value;
+
+            // Check if inputs are valid numbers
+            if (isNaN(tgat) || isNaN(math)) {
+                document.getElementById('resultSection').classList.add('hidden');
+                return;
+            }
+
+            document.getElementById('resultSection').classList.remove('hidden');
+
+            // 1. Calculate User Score
+            const userTotal = (tgat * 0.40) + (math * 0.60);
+
+            // 2. Calculate Predicted Min Score
+            const baseMin = (type === 'type1') ? BASE_MIN_TYPE1 : BASE_MIN_TYPE2;
+            const predictedMin = baseMin * (1 + (inflationPercent / 100));
+
+            // 3. Update UI
+            document.getElementById('userTotalScore').innerText = userTotal.toFixed(4);
+            document.getElementById('predictedMinScore').innerText = predictedMin.toFixed(4);
+            
+            const diff = userTotal - predictedMin;
+            const diffEl = document.getElementById('scoreDiff');
+            const statusEl = document.getElementById('statusText');
+            const badgeEl = document.getElementById('resultBadge');
+
+            // Logic for status
+            if (diff >= 2) {
+                // Safe Zone
+                badgeEl.className = "inline-flex items-center px-4 py-2 rounded-full font-bold text-sm mb-6 bg-green-100 text-green-700 border border-green-200";
+                badgeEl.innerHTML = '<i class="fa-solid fa-check-circle mr-2"></i> โอกาสติดสูง (Safe)';
+                diffEl.innerText = `+${diff.toFixed(4)}`;
+                diffEl.className = "font-bold text-lg text-green-400";
+                statusEl.innerText = "ปลอดภัย";
+                statusEl.className = "font-bold text-lg text-green-400";
+            } else if (diff >= 0) {
+                // Positive but risky
+                badgeEl.className = "inline-flex items-center px-4 py-2 rounded-full font-bold text-sm mb-6 bg-blue-100 text-blue-700 border border-blue-200";
+                badgeEl.innerHTML = '<i class="fa-solid fa-thumbs-up mr-2"></i> มีลุ้น (Positive)';
+                diffEl.innerText = `+${diff.toFixed(4)}`;
+                diffEl.className = "font-bold text-lg text-blue-400";
+                statusEl.innerText = "ผ่านเกณฑ์";
+                statusEl.className = "font-bold text-lg text-blue-400";
+            } else if (diff >= -1.5) {
+                // Negative small margin
+                badgeEl.className = "inline-flex items-center px-4 py-2 rounded-full font-bold text-sm mb-6 bg-yellow-100 text-yellow-700 border border-yellow-200";
+                badgeEl.innerHTML = '<i class="fa-solid fa-triangle-exclamation mr-2"></i> เสี่ยงหลุด (Risky)';
+                diffEl.innerText = `${diff.toFixed(4)}`;
+                diffEl.className = "font-bold text-lg text-yellow-400";
+                statusEl.innerText = "เสี่ยง";
+                statusEl.className = "font-bold text-lg text-yellow-400";
+            } else {
+                // Hard
+                badgeEl.className = "inline-flex items-center px-4 py-2 rounded-full font-bold text-sm mb-6 bg-red-100 text-red-700 border border-red-200";
+                badgeEl.innerHTML = '<i class="fa-solid fa-circle-xmark mr-2"></i> ยาก (Hard)';
+                diffEl.innerText = `${diff.toFixed(4)}`;
+                diffEl.className = "font-bold text-lg text-red-400";
+                statusEl.innerText = "คะแนนไม่ถึง";
+                statusEl.className = "font-bold text-lg text-red-400";
+            }
+        }
+    </script>
+</body>
+</html>
